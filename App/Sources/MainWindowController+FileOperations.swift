@@ -49,7 +49,7 @@ extension MainWindowController {
 
     func validateFileCommand(_ item: NSMenuItem) -> Bool {
         switch item.action {
-        case #selector(copy(_:)), #selector(moveToTrash(_:)):
+        case #selector(copy(_:)), #selector(moveToTrash(_:)), #selector(quickLook(_:)):
             !canvas.operationTargets.isEmpty
         case #selector(paste(_:)), #selector(moveItemHere(_:)):
             canvas.activeFolder != nil && NSPasteboard.general.canReadObject(
