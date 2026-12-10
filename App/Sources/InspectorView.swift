@@ -34,6 +34,7 @@ struct InspectorView: View {
                         .frame(maxWidth: .infinity)
                     Text(item.name)
                         .font(.headline)
+                        .accessibilityIdentifier("inspectorName")
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                     Divider()
