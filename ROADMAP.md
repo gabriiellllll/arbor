@@ -106,7 +106,7 @@ shares still mount by address.
 - [x] Rename engine: find/replace (regex, case), prefix/suffix, numbering, dates (created, modified, EXIF), case change (tested)
 - [x] Rename sheet with live preview and collision detection, across folders
 - [x] Undoable execution
-- [ ] Merge same-name folders with conflict report and per-file choice
+- [x] Merge same-name folders with conflict report and per-file choice
 
 Phase 7a notes: File › Rename (one item renames in place; several, across panels, open the
 batch rename sheet). The sheet applies, in order, find/replace (plain or regular expression,
@@ -116,8 +116,15 @@ change; the extension is kept unless included. The preview shows every new name 
 renaming while one is invalid, given twice in a folder (ignoring case), already used by an
 item outside the batch, or needs a photo date the item lacks. Numbering follows folder, then
 name order. Renaming is all or nothing: items move through temporary names, so they can swap
-names, and everything goes back if one fails. One undo restores the whole batch. Folder
-merge (7b) is next.
+names, and everything goes back if one fails. One undo restores the whole batch.
+
+Phase 7b notes: when a copy or move (paste, drag) meets a folder of the same name, the
+conflict alert offers Merge…. Arbor then compares both folders in the background: items only
+on the incoming side are added, files with the same content (compared byte for byte) are left
+as they are, and the report lists every item that differs with its dates and sizes and a
+choice (Keep Existing, Replace, Keep Both), the newer one winning by default; Set All changes
+them at once. Replaced items go to the Trash. A merging move also trashes identical incoming
+files and the emptied source folder. One undo reverts the whole merge.
 
 ## Phase 8 — Gallery and previews
 - [ ] QuickLook thumbnails with disk cache
