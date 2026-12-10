@@ -18,6 +18,14 @@ final class MainMenuTests: XCTestCase {
         XCTAssertEqual(item.keyEquivalent, "k")
         XCTAssertEqual(item.keyEquivalentModifierMask, .command)
     }
+
+    func testQuickLookUsesCommandY() throws {
+        let item = try XCTUnwrap(MainMenu.fileMenu().items.first {
+            $0.action == #selector(MainWindowController.quickLook(_:))
+        })
+        XCTAssertEqual(item.keyEquivalent, "y")
+        XCTAssertEqual(item.keyEquivalentModifierMask, .command)
+    }
 }
 
 @MainActor

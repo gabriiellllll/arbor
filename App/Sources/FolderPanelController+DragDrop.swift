@@ -141,8 +141,28 @@ final class PanelTableView: NSTableView {
     override func keyDown(with event: NSEvent) {
         if event.specialKey == .carriageReturn || event.specialKey == .enter {
             onReturn?()
-        } else {
+        } else if !QuickLookKey.handle(event, from: self) {
             super.keyDown(with: event)
         }
+    }
+}
+
+/// The icon view of a panel; Space opens Quick Look.
+@MainActor
+final class PanelCollectionView: NSCollectionView {
+    override func keyDown(with event: NSEvent) {
+        if !QuickLookKey.handle(event, from: self) {
+            super.keyDown(with: event)
+        }
+    }
+}
+
+/// Space without modifiers toggles Quick Look, like in the Finder.
+@MainActor
+enum QuickLookKey {
+    static func handle(_ event: NSEvent, from view: NSView) -> Bool {
+        guard event.charactersIgnoringModifiers == " ",
+              event.modifierFlags.isDisjoint(with: .deviceIndependentFlagsMask) else { return false }
+        return NSApp.sendAction(#selector(MainWindowController.quickLook(_:)), to: nil, from: view)
     }
 }

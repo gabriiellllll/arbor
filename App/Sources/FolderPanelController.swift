@@ -78,7 +78,7 @@ final class FolderPanelController: NSObject {
 
     let tableView = PanelTableView()
     private let tableScroll = NSScrollView()
-    let collectionView = NSCollectionView()
+    let collectionView = PanelCollectionView()
     private let collectionScroll = NSScrollView()
     let messageLabel = NSTextField(wrappingLabelWithString: "")
     let offlineBanner = NSTextField(labelWithString: "")

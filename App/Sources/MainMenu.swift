@@ -108,6 +108,10 @@ extension MainMenu {
         )
         menu.addItem(.separator())
         menu.addItem(
+            withTitle: String(localized: "Quick Look"), action: #selector(MainWindowController.quickLook(_:)),
+            keyEquivalent: "y"
+        )
+        menu.addItem(
             withTitle: String(localized: "Rename"), action: #selector(MainWindowController.renameItem(_:)),
             keyEquivalent: ""
         )
