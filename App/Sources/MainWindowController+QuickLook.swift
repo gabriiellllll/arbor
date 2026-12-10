@@ -2,7 +2,7 @@ import AppKit
 import Quartz
 
 /// Quick Look of the selected items: Space in a panel, or File › Quick Look (⌘Y). Arrow keys
-/// pressed in the preview go on moving the selection in the panel.
+/// pressed in the preview go on moving the selection in the panel; Space closes it.
 extension MainWindowController: QLPreviewPanelDataSource, QLPreviewPanelDelegate {
     @objc func quickLook(_: Any?) {
         guard let panel = QLPreviewPanel.shared() else { return }
@@ -55,7 +55,11 @@ extension MainWindowController: QLPreviewPanelDataSource, QLPreviewPanelDelegate
         // Quick Look calls its delegate on the main thread, where the event stays.
         nonisolated(unsafe) let event = received
         return MainActor.assumeIsolated {
-            guard let event, event.type == .keyDown, let responder = window?.firstResponder else { return false }
+            // Arrows move the selection, Space closes; Quick Look keeps the rest (Escape).
+            let arrows: [NSEvent.SpecialKey] = [.upArrow, .downArrow, .leftArrow, .rightArrow]
+            guard let event, event.type == .keyDown,
+                  event.specialKey.map(arrows.contains) == true || event.charactersIgnoringModifiers == " ",
+                  let responder = window?.firstResponder else { return false }
             responder.keyDown(with: event)
             return true
         }
