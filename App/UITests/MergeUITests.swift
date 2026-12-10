@@ -16,6 +16,10 @@ final class MergeUITests: XCTestCase {
         for _ in 0 ..< 4 {
             app.typeKey("-", modifierFlags: .command)
         }
+        let zoom = app.staticTexts["zoomLevel"]
+        XCTAssertTrue(zoom.waitForExistence(timeout: 5))
+        let halfSize = NSPredicate(format: "value CONTAINS '50'")
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: halfSize, evaluatedWith: zoom)], timeout: 5), .completed)
     }
 
     @MainActor
