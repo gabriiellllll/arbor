@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 /// UI tests launch the app with `ARBOR_UI_TEST_FIXTURE=1`: the app then builds a small
 /// folder tree in a fresh temporary directory and opens it, so tests never touch user files:
-/// Root/{Alpha/{Inner, OnlyA/{sunset.png, tree.png}, data.bin (2000 bytes)}, Beta/{Inner/beta.txt},
+/// Root/{Alpha/{Inner, OnlyA, data.bin (2000 bytes)}, Beta/{Inner/beta.txt, sunset.png, tree.png},
 /// notes.txt (tagged Red)}.
 /// Next to it, Archive/Photos/beach.jpg is indexed as a disk, then deleted: an unplugged disk
 /// in the catalog.
@@ -30,8 +30,8 @@ enum UITestFixture {
         try FinderTags.setTags(["Red"], on: root.appendingPathComponent("notes.txt"))
         try Data(count: 2000).write(to: root.appendingPathComponent("Alpha/data.bin"))
         try Data("beta".utf8).write(to: root.appendingPathComponent("Beta/Inner/beta.txt"))
-        try writeImage(root.appendingPathComponent("Alpha/OnlyA/sunset.png"), red: 1, green: 0.5)
-        try writeImage(root.appendingPathComponent("Alpha/OnlyA/tree.png"), red: 0.1, green: 0.6)
+        try writeImage(root.appendingPathComponent("Beta/sunset.png"), red: 1, green: 0.5)
+        try writeImage(root.appendingPathComponent("Beta/tree.png"), red: 0.1, green: 0.6)
         let photos = unpluggedDisk(of: root).appendingPathComponent("Photos", isDirectory: true)
         try FileManager.default.createDirectory(at: photos, withIntermediateDirectories: true)
         try Data(count: 100).write(to: photos.appendingPathComponent("beach.jpg"))

@@ -1,6 +1,6 @@
 import XCTest
 
-/// Thumbnails, the inspector's gallery and Quick Look, on Alpha/OnlyA's two images.
+/// Thumbnails, the inspector's gallery and Quick Look, on Beta's two images.
 final class PreviewUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -34,17 +34,21 @@ final class PreviewUITests: XCTestCase {
 
     @MainActor
     func testGalleryQuickLookAndThumbnails() {
-        XCTAssertTrue(row("Alpha", in: "Root").waitForExistence(timeout: 10))
-        row("Alpha", in: "Root").click()
-        XCTAssertTrue(row("OnlyA", in: "Alpha").waitForExistence(timeout: 5))
-        row("OnlyA", in: "Alpha").click()
-        XCTAssertTrue(row("sunset.png", in: "OnlyA").waitForExistence(timeout: 5))
-        row("sunset.png", in: "OnlyA").click()
+        XCTAssertTrue(row("Beta", in: "Root").waitForExistence(timeout: 10))
+        row("Beta", in: "Root").click()
+        XCTAssertTrue(row("sunset.png", in: "Beta").waitForExistence(timeout: 5))
+        row("sunset.png", in: "Beta").click()
 
         let tree = app.descendants(matching: .any)["gallery.tree.png"]
         XCTAssertTrue(tree.waitForExistence(timeout: 5), "the gallery shows the active folder's images")
+        let windows = app.windows.count
         app.typeKey(" ", modifierFlags: [])
-        XCTAssertTrue(quickLookWindow("sunset.png").waitForExistence(timeout: 5), "Space opens Quick Look")
+        let opened = quickLookWindow("sunset.png").waitForExistence(timeout: 5)
+        if !opened {
+            // Leaves evidence in the CI log: which windows are there, and their titles.
+            print("windows before Space: \(windows)\n\(app.debugDescription)")
+        }
+        XCTAssertTrue(opened, "Space opens Quick Look")
         attachScreenshot("quick look")
         app.typeKey(" ", modifierFlags: [])
         let closed = NSPredicate(format: "exists == false")
@@ -58,7 +62,7 @@ final class PreviewUITests: XCTestCase {
         XCTAssertTrue(quickLookWindow("tree.png").waitForExistence(timeout: 5), "a gallery click selects the image")
         app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
 
-        app.groups["panel.OnlyA"].segmentedControls.firstMatch.buttons.element(boundBy: 1).click()
+        app.groups["panel.Beta"].segmentedControls.firstMatch.buttons.element(boundBy: 1).click()
         attachScreenshot("thumbnails and gallery")
     }
 }
