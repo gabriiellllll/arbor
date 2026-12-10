@@ -52,6 +52,11 @@ final class MainWindowController: NSWindowController, NSMenuItemValidation {
         let saved = UserDefaults.standard.string(forKey: Self.backgroundDefaultsKey)
         canvas.canvasView.background = saved.flatMap(CanvasBackground.init(rawValue:)) ?? .dots
         canvas.onViewportChange = { [weak self] in self?.updateZoomLabel() }
+        canvas.canvasView.onSpaceTap = { [weak self] in
+            if self?.canvas.operationTargets.isEmpty == false {
+                self?.quickLook(nil)
+            }
+        }
         updateZoomLabel()
         setUpFileOperations(in: window)
         // UI tests run without the network (and its Local Network prompt).
