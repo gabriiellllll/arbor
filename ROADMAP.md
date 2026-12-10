@@ -127,11 +127,20 @@ them at once. Replaced items go to the Trash. A merging move also trashes identi
 files and the emptied source folder. One undo reverts the whole merge.
 
 ## Phase 8 — Gallery and previews
-- [ ] QuickLook thumbnails with disk cache
-- [ ] Grid mode per panel
-- [ ] Pinnable gallery in the inspector
-- [ ] Quick Look on space bar
-- [ ] Batch image conversion and resize (JPEG, HEIC, PNG; WebP export needs a decision: ImageIO cannot encode it)
+- [x] QuickLook thumbnails with disk cache
+- [x] Grid mode per panel
+- [x] Pinnable gallery in the inspector
+- [x] Quick Look on space bar
+- [ ] Batch image conversion and resize (JPEG, HEIC, PNG; WebP read only: ImageIO cannot encode it)
+
+Phase 8a notes: icon mode shows Quick Look thumbnails (the file's icon until one is ready, and
+for files without one). Thumbnails are cached as PNG files in `~/Library/Caches/<bundle
+id>/Thumbnails`, keyed by path, size, modification date and thumbnail size, and trimmed to
+500 MB at launch. Space in a panel (or File › Quick Look, ⌘Y) opens Quick Look on the
+selection; arrows keep moving the selection, Space closes. The inspector's gallery shows the
+images of the active panel's folder; its pin keeps that folder while browsing elsewhere, and a
+click selects the image in its panel (opening the folder chain if needed). Batch conversion
+(8b) is next; WebP stays read only (ImageIO cannot encode it).
 
 ## Phase 9 — Backup and versions
 - [ ] Deduplicated content-addressed chunk store (SHA-256) (tested)
