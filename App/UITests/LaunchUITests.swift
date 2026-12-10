@@ -3,16 +3,11 @@ import XCTest
 final class LaunchUITests: XCTestCase {
     @MainActor
     func testLaunchShowsMainWindow() {
+        // Like every UI test, on the fixture: no user data, and no server browsing, whose Local
+        // Network prompt outlives the app and would cover the windows of later tests.
         let app = XCUIApplication()
+        app.launchEnvironment["ARBOR_UI_TEST_FIXTURE"] = "1"
         app.launch()
         XCTAssertTrue(app.windows["main"].waitForExistence(timeout: 10))
-
-        // A real launch lists the SMB servers on the local network, so macOS asks for Local
-        // Network access. Answer it: the prompt outlives the app and would cover later tests.
-        let prompt = XCUIApplication(bundleIdentifier: "com.apple.UserNotificationCenter")
-        let deny = prompt.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Don'")).firstMatch
-        if deny.waitForExistence(timeout: 5) {
-            deny.click()
-        }
     }
 }
