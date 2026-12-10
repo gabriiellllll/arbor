@@ -27,15 +27,25 @@ final class MergeUITests: XCTestCase {
         app.tables["list.\(panel)"].staticTexts[name]
     }
 
+    /// The `beta.txt` rows shown by the open Inner panels (Beta's and, once opened, Alpha's).
+    @MainActor
+    private func waitForBetaFiles(_ count: Int) -> XCTWaiter.Result {
+        let rows = app.tables.matching(identifier: "list.Inner").staticTexts
+            .matching(NSPredicate(format: "value == 'beta.txt'"))
+        let expected = expectation(for: NSPredicate(format: "count == \(count)"), evaluatedWith: rows)
+        return XCTWaiter.wait(for: [expected], timeout: 5)
+    }
+
     @MainActor
     func testPastingAFolderOntoItsNamesakeMergesThenUndo() {
-        XCTAssertTrue(row("Beta", in: "Root").waitForExistence(timeout: 10))
-        row("Beta", in: "Root").click()
+        // Both branches open at once, so the canvas never has to scroll back to Root.
+        XCTAssertTrue(row("Alpha", in: "Root").waitForExistence(timeout: 10))
+        row("Alpha", in: "Root").click()
+        XCUIElement.perform(withKeyModifiers: .command) { row("Beta", in: "Root").click() }
         XCTAssertTrue(row("Inner", in: "Beta").waitForExistence(timeout: 5))
         row("Inner", in: "Beta").click()
         app.typeKey("c", modifierFlags: .command)
 
-        row("Alpha", in: "Root").click()
         XCTAssertTrue(row("OnlyA", in: "Alpha").waitForExistence(timeout: 5))
         row("OnlyA", in: "Alpha").click()
         app.typeKey("v", modifierFlags: .command)
@@ -52,12 +62,8 @@ final class MergeUITests: XCTestCase {
         report.buttons["Merge"].click()
 
         row("Inner", in: "Alpha").click()
-        XCTAssertTrue(row("beta.txt", in: "Inner").waitForExistence(timeout: 5), "merged into Alpha/Inner")
+        XCTAssertEqual(waitForBetaFiles(2), .completed, "beta.txt is merged into Alpha/Inner")
         app.typeKey("z", modifierFlags: .command)
-        let gone = NSPredicate(format: "exists == false")
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [expectation(for: gone, evaluatedWith: row("beta.txt", in: "Inner"))], timeout: 5),
-            .completed, "undo removes the merged file"
-        )
+        XCTAssertEqual(waitForBetaFiles(1), .completed, "undo removes the merged file")
     }
 }
