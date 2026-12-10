@@ -46,6 +46,12 @@ final class MainSplitViewController: NSSplitViewController {
             MainWindowController.reloadQuickLook()
         }
         canvas.onAddFavorites = { [weak self] urls in self?.sidebar.addFavorites(urls, at: nil) }
+        canvas.onActiveFolderChange = { [weak self] folder in
+            if self?.inspectorModel.gallery.activeFolder != folder {
+                self?.inspectorModel.gallery.activeFolder = folder
+            }
+        }
+        inspectorModel.gallery.onSelect = { [weak self] url in self?.canvas.showInPanel(url) }
 
         currentWorkspace = try? database.currentWorkspaceID()
         loadCurrentWorkspace()

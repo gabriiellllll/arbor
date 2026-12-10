@@ -50,6 +50,17 @@ extension CanvasViewController {
         return id
     }
 
+    /// Selects `url` in the open panel of its folder, else opens the folders leading to it.
+    func showInPanel(_ url: URL) {
+        let folder = url.deletingLastPathComponent().standardizedFileURL
+        if let (id, panel) = panels.first(where: { $0.value.url.standardizedFileURL == folder }) {
+            panel.select(names: [url.lastPathComponent])
+            activate(id, reveal: true)
+        } else {
+            reveal(path: FolderWatcher.canonicalPath(of: url))
+        }
+    }
+
     // ponytail: panels hide hidden items, so a chain through a hidden folder stops there.
     /// Opens the folders leading to `path` (canonical, as the index has it) down to the item
     /// itself, selected: from the deepest open root holding it, else from the indexed disk or

@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 @Observable
 final class InspectorModel {
     var item: FolderItem?
+    let gallery = GalleryModel()
 }
 
 /// Right-hand inspector: details of the single selected item.
@@ -14,6 +15,16 @@ struct InspectorView: View {
     let model: InspectorModel
 
     var body: some View {
+        VStack(spacing: 0) {
+            details.frame(maxHeight: .infinity)
+            if !model.gallery.images.isEmpty {
+                Divider()
+                GalleryView(model: model.gallery, selected: model.item?.url).frame(height: 280)
+            }
+        }
+    }
+
+    @ViewBuilder private var details: some View {
         if let item = model.item {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {

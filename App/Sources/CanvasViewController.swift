@@ -18,6 +18,8 @@ final class CanvasViewController: NSViewController {
     /// The single selected item, for the inspector.
     var onInspectedItemChange: ((FolderItem?) -> Void)?
     var onViewportChange: (() -> Void)?
+    /// The active panel's folder, for the gallery.
+    var onActiveFolderChange: ((URL?) -> Void)?
 
     /// Where the layout choice is saved (tests pass a throwaway domain).
     let defaults: UserDefaults
@@ -73,6 +75,7 @@ final class CanvasViewController: NSViewController {
 
     var activePanel: PanelID? {
         didSet {
+            onActiveFolderChange?(activeFolder)
             for (id, panel) in panels {
                 panel.panelView.isActive = id == activePanel
             }
