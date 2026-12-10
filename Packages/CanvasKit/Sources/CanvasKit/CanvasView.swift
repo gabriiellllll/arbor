@@ -19,6 +19,8 @@ public final class CanvasView: NSView {
 
     /// Called whenever the visible area or the zoom changes.
     public var onViewportChange: (() -> Void)?
+    /// Space pressed and released without panning (the app opens Quick Look).
+    public var onSpaceTap: (() -> Void)?
 
     public var background: CanvasBackground = .dots {
         didSet { backgroundView.style = background }
@@ -52,6 +54,8 @@ public final class CanvasView: NSView {
     private var isSpaceHeld = false {
         didSet { updatePanningMode() }
     }
+
+    private var spaceGesture = SpaceGesture()
 
     private var keyMonitor: Any?
     private var boundsObserver: NSObjectProtocol?
@@ -208,16 +212,40 @@ public final class CanvasView: NSView {
         viewportDidChange()
     }
 
-    /// Holding space turns drags into panning, unless the user is typing text.
+    /// Holding space turns drags into panning, unless the user is typing text. A press and
+    /// release without panning is a tap.
     private func consumeSpace(_ event: NSEvent) -> Bool {
         guard event.window === window, event.charactersIgnoringModifiers == " ",
               event.modifierFlags.isDisjoint(with: .deviceIndependentFlagsMask),
               !(window?.firstResponder is NSText) else { return false }
         isSpaceHeld = event.type == .keyDown
+        if event.type == .keyDown {
+            spaceGesture.keyDown(at: visibleCanvasRect.origin)
+        } else if spaceGesture.keyUp(at: visibleCanvasRect.origin) {
+            onSpaceTap?()
+        }
         return true
     }
 
     private func updatePanningMode() {
         documentView.isPanning = isHandToolActive || isSpaceHeld
+    }
+}
+
+/// Tells a tap of the space bar from holding it to pan: the canvas must not have moved.
+struct SpaceGesture {
+    private var origin: CGPoint?
+
+    /// Key repeats while held keep the first origin.
+    mutating func keyDown(at visibleOrigin: CGPoint) {
+        if origin == nil {
+            origin = visibleOrigin
+        }
+    }
+
+    /// Whether the press that ends here was a tap.
+    mutating func keyUp(at visibleOrigin: CGPoint) -> Bool {
+        defer { origin = nil }
+        return origin == visibleOrigin
     }
 }
