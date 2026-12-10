@@ -1,5 +1,6 @@
 import DiskKit
 import Foundation
+import SystemConfiguration
 
 /// A sidebar location.
 struct Place: Equatable {
@@ -31,7 +32,9 @@ enum Locations {
     static func all(home: URL = FileManager.default.homeDirectoryForCurrentUser, offline: [Place] = []) -> [Place] {
         let computer = Place(
             url: URL(fileURLWithPath: "/", isDirectory: true),
-            name: Host.current().localizedName ?? String(localized: "Computer"),
+            // The computer name from local settings: `Host.current()` resolves host names on the
+            // network, which makes macOS ask for Local Network access at launch.
+            name: SCDynamicStoreCopyComputerName(nil, nil) as String? ?? String(localized: "Computer"),
             kind: .computer
         )
         let volumes = MountedVolumes.current().filter { !$0.isRoot && !$0.isNetwork }.map {
