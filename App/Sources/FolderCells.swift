@@ -123,6 +123,26 @@ final class IconItem: NSCollectionViewItem {
         didSet { updateHighlight() }
     }
 
+    private var thumbnailTask: Task<Void, Never>?
+
+    /// Shows the file's thumbnail in place of its icon once Quick Look has made it.
+    func loadThumbnail(of url: URL) {
+        thumbnailTask?.cancel()
+        let scale = view.window?.backingScaleFactor ?? 2
+        thumbnailTask = Task { [weak self] in
+            guard let image = await Thumbnails.image(for: url, size: Self.imageSize, scale: scale),
+                  !Task.isCancelled else { return }
+            self?.imageView?.image = image
+        }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        thumbnailTask?.cancel()
+    }
+
+    static let imageSize: CGFloat = 56
+
     private func updateHighlight() {
         view.layer?.backgroundColor = isSelected ? tint.withAlphaComponent(0.3).cgColor : nil
     }
@@ -143,8 +163,8 @@ final class IconItem: NSCollectionViewItem {
         NSLayoutConstraint.activate([
             image.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
             image.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            image.widthAnchor.constraint(equalToConstant: 56),
-            image.heightAnchor.constraint(equalToConstant: 56),
+            image.widthAnchor.constraint(equalToConstant: Self.imageSize),
+            image.heightAnchor.constraint(equalToConstant: Self.imageSize),
             text.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 4),
             text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 2),
             text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -2),

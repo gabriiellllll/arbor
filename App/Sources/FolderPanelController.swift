@@ -341,6 +341,7 @@ extension FolderPanelController: NSCollectionViewDataSource, NSCollectionViewDel
         if let view = view as? IconItem, items.indices.contains(indexPath.item) {
             let item = items[indexPath.item]
             view.imageView?.image = FileIcons.icon(for: item)
+            view.loadThumbnail(of: item.url)
             view.textField?.stringValue = item.name
             view.tint = tint
         }

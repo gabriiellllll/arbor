@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         NSApp.mainMenu = MainMenu.make()
         guard !Self.isHostingUnitTests else { return }
+        Thumbnails.trimInBackground()
         var fixture: URL?
         do {
             fixture = try UITestFixture.makeIfRequested()
