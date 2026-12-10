@@ -83,7 +83,12 @@ final class FileOperationsController {
             localized: "An item named “\(conflict.existing.lastPathComponent)” already exists in “\(folder)”."
         )
         alert.informativeText = String(localized: "Replacing moves the existing item to the Trash.")
-        let decisions: [(String, ConflictDecision)] = [
+        let folders = [conflict.source, conflict.existing].allSatisfy {
+            (try? $0.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+        }
+        // A placeholder: Merge… asks what to merge once this alert is closed.
+        let merge = ConflictDecision.merge([:])
+        let decisions: [(String, ConflictDecision)] = (folders ? [(String(localized: "Merge…"), merge)] : []) + [
             (String(localized: "Replace"), .replace),
             (String(localized: "Keep Both"), .keepBoth),
             (String(localized: "Skip"), .skip),
@@ -101,7 +106,11 @@ final class FileOperationsController {
         }
         let index = response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
         let decision = decisions.indices.contains(index) ? decisions[index].1 : .stop
-        return ConflictAnswer(decision: decision, applyToAll: alert.suppressionButton?.state == .on)
+        let applyToAll = alert.suppressionButton?.state == .on
+        if case .merge = decision {
+            return await ConflictAnswer(decision: askMerge(conflict), applyToAll: false)
+        }
+        return ConflictAnswer(decision: decision, applyToAll: applyToAll)
     }
 
     // MARK: - Titles

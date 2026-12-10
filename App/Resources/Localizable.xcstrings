@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "%@ (internal)" : {
 
     },
@@ -26,6 +29,9 @@
           }
         }
       }
+    },
+    "%lld" : {
+
     },
     "%lld items" : {
       "comment" : "Number of items in a folder panel title bar",
@@ -278,6 +284,9 @@
     "Exclude" : {
 
     },
+    "Existing: %@" : {
+
+    },
     "Failed: %@" : {
 
     },
@@ -306,6 +315,9 @@
 
     },
     "Folders" : {
+
+    },
+    "For each item that differs:" : {
 
     },
     "Forget Share" : {
@@ -341,10 +353,16 @@
     "Icons" : {
 
     },
+    "Identical files, left as they are" : {
+
+    },
     "Images" : {
 
     },
     "Include the extension" : {
+
+    },
+    "Incoming: %@" : {
 
     },
     "Index up to date" : {
@@ -368,6 +386,9 @@
     "Invalid name" : {
 
     },
+    "Items that differ" : {
+
+    },
     "Its canvas will be lost. Your files are not affected." : {
 
     },
@@ -375,6 +396,12 @@
 
     },
     "Keep Both" : {
+
+    },
+    "Keep Existing" : {
+
+    },
+    "Keep the Newer" : {
 
     },
     "Kind" : {
@@ -396,6 +423,15 @@
 
     },
     "Match case" : {
+
+    },
+    "Merge" : {
+
+    },
+    "Merge “%@”" : {
+
+    },
+    "Merge…" : {
 
     },
     "Minimize" : {
@@ -452,6 +488,9 @@
 
     },
     "New Workspace" : {
+
+    },
+    "New items" : {
 
     },
     "No Selection" : {
@@ -642,6 +681,9 @@
     "Serial Number" : {
 
     },
+    "Set All" : {
+
+    },
     "Settings" : {
 
     },
@@ -724,6 +766,9 @@
 
     },
     "Unknown" : {
+
+    },
+    "Unknown date" : {
 
     },
     "Vendor" : {
