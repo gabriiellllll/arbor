@@ -20,8 +20,17 @@ final class PreviewUITests: XCTestCase {
     }
 
     @MainActor
-    private func quickLookWindow(_ name: String) -> XCUIElement {
-        app.windows.matching(NSPredicate(format: "title CONTAINS %@", name)).firstMatch
+    private var quickLookWindow: XCUIElement {
+        app.windows["Quick Look"]
+    }
+
+    @MainActor
+    private func waitForInspected(_ name: String) -> XCTWaiter.Result {
+        let shown = expectation(
+            for: NSPredicate(format: "value == %@", name),
+            evaluatedWith: app.staticTexts["inspectorName"]
+        )
+        return XCTWaiter.wait(for: [shown], timeout: 5)
     }
 
     @MainActor
@@ -41,25 +50,21 @@ final class PreviewUITests: XCTestCase {
 
         let tree = app.descendants(matching: .any)["gallery.tree.png"]
         XCTAssertTrue(tree.waitForExistence(timeout: 5), "the gallery shows the active folder's images")
-        let windows = app.windows.count
+        XCTAssertEqual(waitForInspected("sunset.png"), .completed)
         app.typeKey(" ", modifierFlags: [])
-        let opened = quickLookWindow("sunset.png").waitForExistence(timeout: 5)
-        if !opened {
-            // Leaves evidence in the CI log: which windows are there, and their titles.
-            print("windows before Space: \(windows)\n\(app.debugDescription)")
-        }
-        XCTAssertTrue(opened, "Space opens Quick Look")
+        XCTAssertTrue(quickLookWindow.waitForExistence(timeout: 5), "a tap of Space opens Quick Look")
         attachScreenshot("quick look")
         app.typeKey(" ", modifierFlags: [])
         let closed = NSPredicate(format: "exists == false")
         XCTAssertEqual(
-            XCTWaiter.wait(for: [expectation(for: closed, evaluatedWith: quickLookWindow("sunset.png"))], timeout: 5),
+            XCTWaiter.wait(for: [expectation(for: closed, evaluatedWith: quickLookWindow)], timeout: 5),
             .completed, "Space closes it"
         )
 
         tree.click()
+        XCTAssertEqual(waitForInspected("tree.png"), .completed, "a gallery click selects the image")
         app.typeKey("y", modifierFlags: .command)
-        XCTAssertTrue(quickLookWindow("tree.png").waitForExistence(timeout: 5), "a gallery click selects the image")
+        XCTAssertTrue(quickLookWindow.waitForExistence(timeout: 5), "Command-Y opens Quick Look")
         app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
 
         app.groups["panel.Beta"].segmentedControls.firstMatch.buttons.element(boundBy: 1).click()
