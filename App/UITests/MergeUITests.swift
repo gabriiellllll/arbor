@@ -50,7 +50,8 @@ final class MergeUITests: XCTestCase {
         row("OnlyA", in: "Alpha").click()
         app.typeKey("v", modifierFlags: .command)
 
-        let merge = app.buttons["Merge…"]
+        // Scoped to the alert: the Touch Bar shows the same buttons.
+        let merge = app.sheets.firstMatch.buttons["Merge…"]
         XCTAssertTrue(merge.waitForExistence(timeout: 5), "the conflict offers to merge folders")
         merge.click()
         let report = app.sheets.firstMatch
