@@ -25,6 +25,7 @@ enum UITestFixture {
         try Data("notes".utf8).write(to: root.appendingPathComponent("notes.txt"))
         try FinderTags.setTags(["Red"], on: root.appendingPathComponent("notes.txt"))
         try Data(count: 2000).write(to: root.appendingPathComponent("Alpha/data.bin"))
+        try Data("beta".utf8).write(to: root.appendingPathComponent("Beta/Inner/beta.txt"))
         let photos = unpluggedDisk(of: root).appendingPathComponent("Photos", isDirectory: true)
         try FileManager.default.createDirectory(at: photos, withIntermediateDirectories: true)
         try Data(count: 100).write(to: photos.appendingPathComponent("beach.jpg"))
