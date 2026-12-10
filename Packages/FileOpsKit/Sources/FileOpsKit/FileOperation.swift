@@ -66,6 +66,9 @@ public enum ConflictDecision: Sendable {
     case skip
     /// Ends the operation.
     case stop
+    /// Merges the incoming folder into the existing one; items on both sides follow these
+    /// choices, by path relative to the folders (see `FolderMerge.plan`). Never applied to all.
+    case merge([String: MergeChoice])
 }
 
 public struct ConflictAnswer: Sendable {

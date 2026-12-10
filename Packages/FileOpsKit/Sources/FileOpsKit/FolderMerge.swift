@@ -65,6 +65,19 @@ public enum FolderMerge {
         }
     }
 
+    /// Whether a folder holds nothing but folders (and Finder's .DS_Store files).
+    static func holdsNoFiles(_ folder: URL) -> Bool {
+        let items = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey])
+        while let item = items?.nextObject() as? URL {
+            if item.lastPathComponent != ".DS_Store", (try? item.resourceValues(forKeys: [.isDirectoryKey]))?
+                .isDirectory != true
+            {
+                return false
+            }
+        }
+        return true
+    }
+
     private struct Info {
         let isFolder: Bool
         let size: Int64

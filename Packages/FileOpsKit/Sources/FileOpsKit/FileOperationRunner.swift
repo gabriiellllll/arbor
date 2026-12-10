@@ -53,7 +53,7 @@ public struct FileOperationRunner: Sendable {
     }
 
     /// State of one run.
-    private struct Run {
+    fileprivate struct Run {
         let runner: FileOperationRunner
         let control: OperationControl
         let report: @Sendable (OperationProgress) -> Void
@@ -153,9 +153,16 @@ public struct FileOperationRunner: Sendable {
                     return
                 case .stop:
                     throw StopRequested()
+                case let .merge(choices):
+                    return try merge(source, into: destination, choices: choices, moving: moving)
                 }
             }
-            if moving, Self.sameVolume(source, folder) {
+            try transfer(source, to: destination, moving: moving, bytesBefore: bytesBefore)
+        }
+
+        /// Copies or moves `source` to `destination`, which is free.
+        mutating func transfer(_ source: URL, to destination: URL, moving: Bool, bytesBefore: Int64) throws {
+            if moving, Self.sameVolume(source, destination.deletingLastPathComponent()) {
                 try FileManager.default.moveItem(at: source, to: destination)
                 result.changes.append(Change(kind: .moved(from: source), url: destination))
                 return
@@ -180,7 +187,7 @@ public struct FileOperationRunner: Sendable {
                 return decisionForAll
             }
             let answer = resolve(conflict)
-            if answer.applyToAll {
+            if answer.applyToAll, !answer.decision.isMerge {
                 decisionForAll = answer.decision
             }
             return answer.decision
@@ -278,6 +285,56 @@ public struct FileOperationRunner: Sendable {
                 }
             }
             return total
+        }
+    }
+}
+
+extension ConflictDecision {
+    var isMerge: Bool {
+        if case .merge = self {
+            return true
+        }
+        return false
+    }
+}
+
+extension FileOperationRunner.Run {
+    /// Merges folder `source` into folder `destination`. Items on both sides follow `choices`
+    /// (missing: keep the existing one). Moving, identical incoming files go to the trash, and so
+    /// does the source folder once nothing but empty folders is left, so undo can restore it.
+    mutating func merge(_ source: URL, into destination: URL, choices: [String: MergeChoice], moving: Bool) throws {
+        let plan = FolderMerge.plan(merging: source, into: destination)
+        for path in plan.added {
+            try checkpoint()
+            try transfer(
+                source.appendingPathComponent(path), to: destination.appendingPathComponent(path),
+                moving: moving, bytesBefore: progress.completedBytes
+            )
+        }
+        for conflict in plan.conflicts {
+            try checkpoint()
+            let incoming = source.appendingPathComponent(conflict.path)
+            var target = destination.appendingPathComponent(conflict.path)
+            switch choices[conflict.path] ?? .keepExisting {
+            case .keepExisting:
+                result.skipped.append(incoming)
+                continue
+            case .replace:
+                try trashItem(target)
+            case .keepBoth:
+                let folder = target.deletingLastPathComponent()
+                target = folder.appendingPathComponent(
+                    UniqueName.make(for: target.lastPathComponent, avoiding: Self.names(in: folder))
+                )
+            }
+            try transfer(incoming, to: target, moving: moving, bytesBefore: progress.completedBytes)
+        }
+        guard moving else { return }
+        for path in plan.identical {
+            try trashItem(source.appendingPathComponent(path))
+        }
+        if FolderMerge.holdsNoFiles(source) {
+            try trashItem(source)
         }
     }
 }
